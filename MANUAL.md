@@ -21,20 +21,7 @@
 
 ### Fluxo Geral
 
-```mermaid
-flowchart LR
-    B[Navegador] -->|HTTP| T[Apache Tomcat 9]
-    T --> R[RouterServlet]
-    R -->|1. valida/cria banco| P[DatabaseProvisioner]
-    R -->|2. casa rota| J[routes.json]
-    R -->|3. valida sessão/perfil| S[HttpSession]
-    R -->|4. reflexão| C[Controllers]
-    C --> M[Models]
-    M --> Q[DBQuery]
-    Q --> D[(MySQL helpdesk_db)]
-    C -->|forward| V[Views JSP]
-    P -. erro de banco .-> E[erro-db.jsp]
-```
+![Fluxo Geral](docs/fluxo-geral.svg)
 
 ### Estrutura de Diretórios
 
@@ -62,61 +49,7 @@ helpdesk/
 
 ### Relacionamento entre Classes Principais
 
-```mermaid
-classDiagram
-    class HttpServlet
-    class RouterServlet {
-        -List~RouteDefinition~ routes
-        +init(config)
-        #service(req, resp)
-        -isAuthorized(req, resp, route, path) boolean
-        -renderErrorPage(req, resp, status, title, msg, detail)
-        -renderDatabaseError(req, resp, error)
-        +destroy()
-    }
-    class BaseController {
-        <<abstract>>
-        #HttpServletRequest req
-        #HttpServletResponse resp
-        +initContext(req, resp)
-        #render(view)
-        #redirect(path)
-        #currentUser() UsuarioDTO
-        #startSession(user)
-        #flash(type, message)
-    }
-    class AuthController
-    class ChamadoController
-    class UsuarioController
-    class Usuario
-    class Chamado
-    class Categoria
-    class ChamadoInteracao
-    class DBQuery
-    class DBConnection
-    class DatabaseProvisioner
-    class DbErrorDiagnosis
-
-    HttpServlet <|-- RouterServlet
-    BaseController <|-- AuthController
-    BaseController <|-- ChamadoController
-    BaseController <|-- UsuarioController
-    RouterServlet ..> BaseController : reflexão
-    RouterServlet ..> DatabaseProvisioner : checkAndProvision()
-    RouterServlet ..> DbErrorDiagnosis : diagnóstico
-    AuthController ..> Usuario
-    UsuarioController ..> Usuario
-    ChamadoController ..> Chamado
-    ChamadoController ..> Categoria
-    ChamadoController ..> ChamadoInteracao
-    Usuario ..> DBQuery
-    Chamado ..> DBQuery
-    Categoria ..> DBQuery
-    ChamadoInteracao ..> DBQuery
-    DBQuery ..> DatabaseProvisioner
-    DBQuery ..> DBConnection
-    DatabaseProvisioner ..> DBConnection
-```
+![Relacionamento entre Classes Principais](docs/relacionamento-classes.svg)
 
 ---
 
@@ -219,26 +152,7 @@ Cria as 4 tabelas (`CREATE TABLE IF NOT EXISTS`) e insere as categorias iniciais
 
 ## 3. Ciclo de Vida da Requisição
 
-```mermaid
-sequenceDiagram
-    participant N as Navegador
-    participant R as RouterServlet
-    participant P as DatabaseProvisioner
-    participant C as Controller
-    participant V as View JSP
-    N->>R: GET /helpdesk/chamados
-    R->>P: checkAndProvision()
-    alt banco indisponível
-        P-->>R: SQLException
-        R-->>N: 503 + erro-db.jsp
-    else banco OK
-        R->>R: casa método + path em routes.json
-        R->>R: valida auth (401) e roles (403)
-        R->>C: initContext + invoke(action)
-        C->>V: forward para WEB-INF/views
-        V-->>N: HTML
-    end
-```
+![Ciclo de Vida da Requisição](docs/ciclo-vida.svg)
 
 **Etapas no `RouterServlet.service()`:**
 1. Configura UTF-8 e vincula o `ServletContext` ao `Config`.
@@ -270,13 +184,7 @@ sequenceDiagram
 
 ### Criptografia de Senhas
 
-```mermaid
-flowchart LR
-    A[Senha digitada] --> B[HMAC-SHA256 com Pepper do config.json]
-    B --> C[Hex 64 chars]
-    C --> D[BCrypt + Salt aleatório + custo 12]
-    D --> E[(usuarios.senha)]
-```
+![Criptografia de Senhas](docs/criptografia-senhas.svg)
 
 * O *Pepper* reside apenas no `config.json`. Alterá-lo invalida hashes existentes.
 * No login, hashes antigos (sem pepper ou com custo diferente) são atualizados automaticamente (*rehash*).
@@ -291,51 +199,7 @@ flowchart LR
 
 ### 5.1 Modelo Entidade-Relacionamento
 
-```mermaid
-erDiagram
-    USUARIOS ||--o{ CHAMADOS : "abre (usuario_id)"
-    USUARIOS ||--o{ CHAMADOS : "atende (tecnico_id)"
-    CATEGORIAS ||--o{ CHAMADOS : classifica
-    CHAMADOS ||--o{ CHAMADO_INTERACOES : possui
-    USUARIOS ||--o{ CHAMADO_INTERACOES : escreve
-    USUARIOS {
-        int id PK
-        string nome
-        string email UK
-        string telefone
-        string senha
-        enum perfil
-        boolean ativo
-        timestamp criado_em
-    }
-    CATEGORIAS {
-        int id PK
-        string nome UK
-        string descricao
-        int sla_horas
-    }
-    CHAMADOS {
-        int id PK
-        string protocolo UK
-        string titulo
-        text descricao
-        enum prioridade
-        enum status
-        text solucao
-        int usuario_id FK
-        int tecnico_id FK
-        int categoria_id FK
-        timestamp criado_em
-        timestamp atualizado_em
-    }
-    CHAMADO_INTERACOES {
-        int id PK
-        int chamado_id FK
-        int autor_id FK
-        text mensagem
-        timestamp criado_em
-    }
-```
+![Modelo ER](docs/modelo-er.svg)
 
 * `usuarios.perfil`: `USUARIO`, `TECNICO`, `ADMIN`
 * `chamados.prioridade`: `BAIXA`, `MEDIA`, `ALTA`, `URGENTE`
@@ -344,15 +208,7 @@ erDiagram
 
 ### 5.2 Fluxo de Status do Chamado
 
-```mermaid
-stateDiagram-v2
-    [*] --> ABERTO: usuário abre chamado
-    ABERTO --> EM_ANDAMENTO: equipe responde (automático)
-    EM_ANDAMENTO --> AGUARDANDO_USUARIO: equipe altera status
-    AGUARDANDO_USUARIO --> EM_ANDAMENTO: solicitante responde (automático)
-    EM_ANDAMENTO --> RESOLVIDO: equipe altera status
-    RESOLVIDO --> FECHADO: equipe altera status
-```
+![Fluxo de Status do Chamados](docs/fluxo-status-chamado.svg)
 
 A primeira resposta de um membro da equipe atribui automaticamente o `tecnico_id` ao chamado.
 
@@ -374,16 +230,7 @@ Na primeira requisição, `DatabaseProvisioner.checkAndProvision()`:
 
 ### 5.4 Diagnóstico de Falhas de Banco (`erro-db.jsp`)
 
-```mermaid
-flowchart TD
-    A[Requisição] --> B{DatabaseProvisioner OK?}
-    B -- sim --> C[Fluxo normal]
-    B -- não --> D[DbErrorDiagnosis]
-    D --> E[Classifica erro]
-    E --> F[erro-db.jsp HTTP 503]
-    F --> G[Tentar reconectar]
-    G --> A
-```
+![Diagnóstico de Falhas de Banco](docs/diagnostico-falha-banco.svg)
 
 **Erros classificados por `DbErrorDiagnosis.Kind`:**
 * `SERVICE_DOWN` — serviço parado, host/porta incorretos ou firewall.
