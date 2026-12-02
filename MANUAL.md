@@ -21,7 +21,7 @@
 
 ### Fluxo Geral
 
-![Fluxo Geral](docs/fluxo-geral.svg)
+![Fluxo Geral](docs/fluxo-geral.png)
 
 ### Estrutura de Diretórios
 
@@ -49,7 +49,7 @@ helpdesk/
 
 ### Relacionamento entre Classes Principais
 
-![Relacionamento entre Classes Principais](docs/relacionamento-classes.svg)
+![Relacionamento entre Classes Principais](docs/relacionamento-classes.png)
 
 ---
 
@@ -152,7 +152,7 @@ Cria as 4 tabelas (`CREATE TABLE IF NOT EXISTS`) e insere as categorias iniciais
 
 ## 3. Ciclo de Vida da Requisição
 
-![Ciclo de Vida da Requisição](docs/ciclo-vida.svg)
+![Ciclo de Vida da Requisição](docs/ciclo-vida.png)
 
 **Etapas no `RouterServlet.service()`:**
 1. Configura UTF-8 e vincula o `ServletContext` ao `Config`.
@@ -184,7 +184,7 @@ Cria as 4 tabelas (`CREATE TABLE IF NOT EXISTS`) e insere as categorias iniciais
 
 ### Criptografia de Senhas
 
-![Criptografia de Senhas](docs/criptografia-senhas.svg)
+![Criptografia de Senhas](docs/criptografia-senhas.png)
 
 * O *Pepper* reside apenas no `config.json`. Alterá-lo invalida hashes existentes.
 * No login, hashes antigos (sem pepper ou com custo diferente) são atualizados automaticamente (*rehash*).
@@ -199,7 +199,7 @@ Cria as 4 tabelas (`CREATE TABLE IF NOT EXISTS`) e insere as categorias iniciais
 
 ### 5.1 Modelo Entidade-Relacionamento
 
-![Modelo ER](docs/modelo-er.svg)
+![Modelo ER](docs/modelo-er.png)
 
 * `usuarios.perfil`: `USUARIO`, `TECNICO`, `ADMIN`
 * `chamados.prioridade`: `BAIXA`, `MEDIA`, `ALTA`, `URGENTE`
@@ -208,7 +208,7 @@ Cria as 4 tabelas (`CREATE TABLE IF NOT EXISTS`) e insere as categorias iniciais
 
 ### 5.2 Fluxo de Status do Chamado
 
-![Fluxo de Status do Chamados](docs/fluxo-status-chamado.svg)
+![Fluxo de Status do Chamados](docs/fluxo-status-chamado.png)
 
 A primeira resposta de um membro da equipe atribui automaticamente o `tecnico_id` ao chamado.
 
@@ -230,7 +230,7 @@ Na primeira requisição, `DatabaseProvisioner.checkAndProvision()`:
 
 ### 5.4 Diagnóstico de Falhas de Banco (`erro-db.jsp`)
 
-![Diagnóstico de Falhas de Banco](docs/diagnostico-falha-banco.svg)
+![Diagnóstico de Falhas de Banco](docs/diagnostico-falha-banco.png)
 
 **Erros classificados por `DbErrorDiagnosis.Kind`:**
 * `SERVICE_DOWN` — serviço parado, host/porta incorretos ou firewall.
