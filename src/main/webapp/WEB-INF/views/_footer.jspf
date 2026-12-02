@@ -1,0 +1,4 @@
+</main>
+<%@ include file="/WEB-INF/views/_scripts.jspf" %>
+</body>
+</html>

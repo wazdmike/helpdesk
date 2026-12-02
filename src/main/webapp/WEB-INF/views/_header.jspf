@@ -1,0 +1,71 @@
+<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
+<%@ include file="/WEB-INF/views/_head.jspf" %>
+<%
+    UsuarioDTO navUser = (UsuarioDTO) session.getAttribute(BaseController.SESSION_USER);
+    String navPath = Url.currentPath(request);
+
+    List<String[]> navLinks = new ArrayList<>();
+    navLinks.add(new String[]{"/dashboard", "Painel", "bi-speedometer2", navPath.equals("/dashboard") ? "active" : ""});
+    navLinks.add(new String[]{"/chamados", "Chamados", "bi-ticket-detailed",
+            navPath.equals("/chamados") || navPath.equals("/chamados/ver") ? "active" : ""});
+    navLinks.add(new String[]{"/chamados/novo", "Novo chamado", "bi-plus-circle", navPath.equals("/chamados/novo") ? "active" : ""});
+    if (navUser.getPerfil() == Perfil.ADMIN) {
+        navLinks.add(new String[]{"/usuarios", "Usuários", "bi-people", navPath.startsWith("/usuarios") ? "active" : ""});
+    }
+
+    String flashType = (String) session.getAttribute("flash_type");
+    String flashMsg = (String) session.getAttribute("flash_message");
+    if (flashMsg != null) {
+        session.removeAttribute("flash_type");
+        session.removeAttribute("flash_message");
+    }
+    String bsAlert = "danger".equalsIgnoreCase(flashType) ? "danger"
+            : ("warning".equalsIgnoreCase(flashType) ? "warning" : "success");
+    String flashIcon = "danger".equals(bsAlert) ? "bi-exclamation-triangle-fill"
+            : ("warning".equals(bsAlert) ? "bi-exclamation-circle-fill" : "bi-check-circle-fill");
+%>
+<body>
+<nav class="navbar navbar-expand-lg app-navbar">
+    <div class="container">
+        <a class="navbar-brand d-flex align-items-center gap-2 me-4" href="<%= Url.to(request, "/dashboard") %>">
+            <span class="brand-mark"><i class="bi bi-headset"></i></span>
+            <span class="brand-text">Helpdesk</span>
+        </a>
+        <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#hdNav"
+                aria-controls="hdNav" aria-expanded="false" aria-label="Alternar menu">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="hdNav">
+            <ul class="navbar-nav me-auto gap-lg-1 mt-3 mt-lg-0">
+                <% for (String[] item : navLinks) { %>
+                <li class="nav-item">
+                    <a class="nav-link <%= item[3] %>" href="<%= Url.to(request, item[0]) %>">
+                        <i class="bi <%= item[2] %>"></i><%= Sanitize.html(item[1]) %>
+                    </a>
+                </li>
+                <% } %>
+            </ul>
+            <div class="d-flex align-items-center gap-3 mt-3 mt-lg-0">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="avatar avatar-sm"><%= Sanitize.html(navUser.getIniciais()) %></span>
+                    <div class="lh-sm">
+                        <div class="fw-semibold small"><%= Sanitize.html(navUser.getNome()) %></div>
+                        <span class="<%= navUser.getPerfil().getBadgeClass() %>" style="font-size: .65rem;"><%= navUser.getPerfil().getRotulo() %></span>
+                    </div>
+                </div>
+                <a class="btn btn-outline-secondary btn-sm" href="<%= Url.to(request, "/logout") %>">
+                    <i class="bi bi-box-arrow-right me-1"></i>Sair
+                </a>
+            </div>
+        </div>
+    </div>
+</nav>
+<main class="container app-main page">
+<% if (flashMsg != null && !flashMsg.isBlank()) { %>
+    <div class="alert alert-<%= bsAlert %> alert-dismissible fade show d-flex align-items-center gap-2" role="alert"
+         <%= "success".equals(bsAlert) ? "data-autodismiss" : "" %>>
+        <i class="bi <%= flashIcon %>"></i>
+        <div><%= Sanitize.html(flashMsg) %></div>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
+    </div>
+<% } %>

@@ -1,0 +1,134 @@
+{
+    "routes": [
+        {
+            "method": "GET",
+            "path": "/",
+            "controller": "br.com.helpdesk.controllers.AuthController",
+            "action": "loginForm",
+            "auth": false
+        },
+        {
+            "method": "GET",
+            "path": "/login",
+            "controller": "br.com.helpdesk.controllers.AuthController",
+            "action": "loginForm",
+            "auth": false
+        },
+        {
+            "method": "POST",
+            "path": "/login",
+            "controller": "br.com.helpdesk.controllers.AuthController",
+            "action": "login",
+            "auth": false
+        },
+        {
+            "method": "GET",
+            "path": "/logout",
+            "controller": "br.com.helpdesk.controllers.AuthController",
+            "action": "logout",
+            "auth": false
+        },
+        {
+            "method": "GET",
+            "path": "/dashboard",
+            "controller": "br.com.helpdesk.controllers.ChamadoController",
+            "action": "dashboard",
+            "auth": true,
+            "roles": ["USUARIO", "TECNICO", "ADMIN"]
+        },
+        {
+            "method": "GET",
+            "path": "/chamados",
+            "controller": "br.com.helpdesk.controllers.ChamadoController",
+            "action": "index",
+            "auth": true,
+            "roles": ["USUARIO", "TECNICO", "ADMIN"]
+        },
+        {
+            "method": "GET",
+            "path": "/chamados/novo",
+            "controller": "br.com.helpdesk.controllers.ChamadoController",
+            "action": "createForm",
+            "auth": true,
+            "roles": ["USUARIO", "TECNICO", "ADMIN"]
+        },
+        {
+            "method": "POST",
+            "path": "/chamados/novo",
+            "controller": "br.com.helpdesk.controllers.ChamadoController",
+            "action": "store",
+            "auth": true,
+            "roles": ["USUARIO", "TECNICO", "ADMIN"]
+        },
+        {
+            "method": "GET",
+            "path": "/chamados/ver",
+            "controller": "br.com.helpdesk.controllers.ChamadoController",
+            "action": "show",
+            "auth": true,
+            "roles": ["USUARIO", "TECNICO", "ADMIN"]
+        },
+        {
+            "method": "POST",
+            "path": "/chamados/responder",
+            "controller": "br.com.helpdesk.controllers.ChamadoController",
+            "action": "responder",
+            "auth": true,
+            "roles": ["USUARIO", "TECNICO", "ADMIN"]
+        },
+        {
+            "method": "POST",
+            "path": "/chamados/status",
+            "controller": "br.com.helpdesk.controllers.ChamadoController",
+            "action": "updateStatus",
+            "auth": true,
+            "roles": ["TECNICO", "ADMIN"]
+        },
+        {
+            "method": "GET",
+            "path": "/registro",
+            "controller": "br.com.helpdesk.controllers.AuthController",
+            "action": "registroForm",
+            "auth": false
+        },
+        {
+            "method": "POST",
+            "path": "/registro",
+            "controller": "br.com.helpdesk.controllers.AuthController",
+            "action": "registro",
+            "auth": false
+        },
+        {
+            "method": "GET",
+            "path": "/usuarios",
+            "controller": "br.com.helpdesk.controllers.UsuarioController",
+            "action": "index",
+            "auth": true,
+            "roles": ["ADMIN"]
+        },
+        {
+            "method": "GET",
+            "path": "/usuarios/editar",
+            "controller": "br.com.helpdesk.controllers.UsuarioController",
+            "action": "editForm",
+            "auth": true,
+            "roles": ["ADMIN"]
+        },
+        {
+            "method": "POST",
+            "path": "/usuarios/editar",
+            "controller": "br.com.helpdesk.controllers.UsuarioController",
+            "action": "update",
+            "auth": true,
+            "roles": ["ADMIN"]
+        },
+        {
+            "method": "POST",
+            "path": "/usuarios/excluir",
+            "controller": "br.com.helpdesk.controllers.UsuarioController",
+            "action": "delete",
+            "auth": true,
+            "roles": ["ADMIN"]
+        }
+    ]
+}

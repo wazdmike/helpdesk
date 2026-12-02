@@ -1,0 +1,39 @@
+<%@ page import="br.com.helpdesk.dto.ChamadoResumoDTO" %>
+<table class="table table-modern table-hover align-middle">
+    <thead>
+        <tr>
+            <th>Protocolo</th>
+            <th>Título</th>
+            <% if (comSolicitante) { %><th>Solicitante</th><% } %>
+            <th>Categoria</th>
+            <th>Prioridade</th>
+            <th>Status</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+    <% if (linhas.isEmpty()) { %>
+        <tr>
+            <td colspan="<%= comSolicitante ? 7 : 6 %>">
+                <div class="empty-state"><i class="bi bi-inbox"></i><%= Sanitize.html(textoVazio) %></div>
+            </td>
+        </tr>
+    <% } else {
+        for (ChamadoResumoDTO c : linhas) { %>
+        <tr>
+            <td><code><%= Sanitize.html(c.getProtocolo()) %></code></td>
+            <td class="fw-medium"><%= Sanitize.html(c.getTitulo()) %></td>
+            <% if (comSolicitante) { %><td><%= Sanitize.html(c.getSolicitanteNome()) %></td><% } %>
+            <td><%= Sanitize.html(c.getCategoriaNome()) %></td>
+            <td><span class="<%= c.getPrioridade().getBadgeClass() %>"><%= c.getPrioridade().getRotulo() %></span></td>
+            <td><span class="<%= c.getStatus().getBadgeClass() %>"><%= c.getStatus().getRotulo() %></span></td>
+            <td class="text-end">
+                <a href="<%= Url.to(request, "/chamados/ver?id=" + c.getId()) %>" class="btn btn-sm btn-outline-primary">
+                    Abrir <i class="bi bi-arrow-right-short"></i>
+                </a>
+            </td>
+        </tr>
+    <%  }
+       } %>
+    </tbody>
+</table>

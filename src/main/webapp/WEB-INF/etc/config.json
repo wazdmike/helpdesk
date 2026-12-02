@@ -1,0 +1,76 @@
+{
+    "app": {
+        "name": "Helpdesk",
+        "short_name": "HELPDESK",
+        "env": "development",
+        "debug": true,
+        "timezone": "America/Sao_Paulo"
+    },
+    "paths": {
+        "etc": "WEB-INF/etc",
+        "routes": "WEB-INF/etc/routes.json",
+        "storage": "WEB-INF/storage",
+        "uploads": "WEB-INF/storage/uploads",
+        "sql_script": "WEB-INF/etc/script.sql"
+    },
+    "database": {
+        "default": "mysql",
+        "auto_provision": true,
+        "connections": {
+            "mysql": {
+                "driver": "mysql",
+                "host": "127.0.0.1",
+                "port": 3306,
+                "dbname": "helpdesk_db",
+                "user": "root",
+                "password": "",
+                "charset": "utf8mb4"
+            },
+            "pgsql": {
+                "driver": "pgsql",
+                "host": "127.0.0.1",
+                "port": 5432,
+                "dbname": "helpdesk_db",
+                "user": "postgres",
+                "password": ""
+            },
+            "sqlite": {
+                "driver": "sqlite",
+                "host": "127.0.0.1",
+                "port": 0,
+                "dbname": "helpdesk_db.sqlite",
+                "user": "",
+                "password": ""
+            },
+            "sqlserver": {
+                "driver": "sqlserver",
+                "host": "127.0.0.1",
+                "port": 1433,
+                "dbname": "helpdesk_db",
+                "user": "sa",
+                "password": ""
+            }
+        }
+    },
+    "security": {
+        "password_pepper": "HelpdeskPepper_2026_ChangeInProd_987654321",
+        "bcrypt_cost": 12
+    },
+    "mail": {
+        "enabled": true,
+        "simulate_in_dev": true,
+        "smtp": {
+            "host": "localhost",
+            "port": 587,
+            "username": "",
+            "password": "",
+            "encryption": "tls",
+            "from_email": "no-reply@helpdesk.local",
+            "from_name": "Helpdesk"
+        }
+    },
+    "sms": {
+        "enabled": true,
+        "simulate_in_dev": true
+    }
+}
